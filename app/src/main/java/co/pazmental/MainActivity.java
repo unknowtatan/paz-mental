@@ -59,9 +59,8 @@ public class MainActivity extends Activity {
     private static final Set<Decision> OPCIONALES = java.util.EnumSet.of(Decision.SILENCIAR_DESCANSO,
             Decision.SILENCIAR_BLOQUEADO, Decision.SONAR_CONFIANZA);
     private static final String APOYAR = "https://tatancho.com/apoyar/";
-    private static final String CONTACTO = "https://tatancho.com/contacto/";
-    private static final String REPO = "https://github.com/Koscrypt/paz-mental";
-    private static final String CORREO_KOSCRYPT = "admin@koscrypt.com";
+    private static final String REPO = "https://github.com/unknowtatan/paz-mental";
+    private static final String CORREO = "jhonatan@tatancho.com";
     private static final String[] DIAS ={"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"};
 
     private Almacen almacen;
@@ -730,7 +729,7 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
             // sin versión visible
         }
-        TextView pie = texto("Paz Mental " + version + " · Koscrypt · Licencia MIT", 12, t.textoSuave, 0);
+        TextView pie = texto("Paz Mental " + version + " · Jhonatan Gutiérrez · Licencia MIT", 12, t.textoSuave, 0);
         pie.setGravity(Gravity.CENTER);
         pie.setPadding(0, dp(20), 0, 0);
         contenido.addView(pie, anchoCompleto());
@@ -852,13 +851,8 @@ public class MainActivity extends Activity {
                 + "Es gratis, sin anuncios y de código abierto.", 14, t.textoSuave, 0);
         yo.setPadding(0, dp(6), 0, 0);
         a.addView(yo);
-        // Koscrypt se presenta como empresa: el autor es cofundador y accionista, pero su contrato
-        // laboral no le permite prestar servicios a terceros. Quien presta es el equipo de Koscrypt.
-        TextView ks = texto("Soy cofundador y accionista de Koscrypt S.A.S., compañía colombiana de "
-                + "ciberseguridad y desarrollo de software. Si tu empresa necesita apoyo, los servicios "
-                + "los presta su equipo.", 14, t.textoSuave, 0);
-        ks.setPadding(0, dp(8), 0, 0);
-        a.addView(ks);
+        // Sin oferta de servicios a empresas: el contrato laboral del autor no le permite prestar
+        // servicios a terceros. El correo es para la app (dudas, ideas, problemas).
         TextView cafe = texto("Si Paz Mental te sirve, puedes invitarme un cafecito. Es voluntario: "
                 + "la app funciona igual.", 14, t.textoSuave, 0);
         cafe.setPadding(0, dp(8), 0, 0);
@@ -868,12 +862,9 @@ public class MainActivity extends Activity {
         l1.topMargin = dp(14);
         a.addView(boton("Invítame un cafecito", t.primario, t.sobrePrimario,
                 v -> abrir(Uri.parse(APOYAR), APOYAR)), l1);
-        String asunto = "Paz Mental: ciberseguridad para mi empresa";
-        a.addView(boton("Koscrypt para empresas", t.tarjetaAlt, t.texto,
-                v -> abrir(Uri.parse("mailto:" + CORREO_KOSCRYPT + "?subject=" + Uri.encode(asunto)),
-                        CORREO_KOSCRYPT)), separado());
-        a.addView(boton("Contacto personal", t.tarjetaAlt, t.texto,
-                v -> abrir(Uri.parse(CONTACTO), CONTACTO)), separado());
+        a.addView(boton("Escríbeme", t.tarjetaAlt, t.texto,
+                v -> abrir(Uri.parse("mailto:" + CORREO + "?subject=" + Uri.encode("Paz Mental")),
+                        CORREO)), separado());
         a.addView(boton("Código fuente y reportar un problema", t.tarjetaAlt, t.texto,
                 v -> abrir(Uri.parse(REPO), REPO)), separado());
         a.addView(vacio("Estos botones abren tu navegador o tu correo. La app sigue sin internet."));
