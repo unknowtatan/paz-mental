@@ -27,14 +27,16 @@ historial de Paz Mental y en el registro de llamadas del teléfono.
 ### Modo domicilio
 
 ¿Pediste un domicilio y te va a llamar un número que no tienes? En **Modo domicilio** eliges un país y
-una duración (15 min, 30 min, 1 h o 2 h). Mientras esté abierto, los desconocidos de ese país suenan a la
-primera, aunque ese país no esté entre los permitidos. Al vencer se cierra solo; **Terminar ahora** lo
-cierra antes. Los números ocultos se siguen rechazando.
+una duración: 15 min, 30 min, 1 h o 2 h con un toque, u **Otro…** para escoger horas y minutos, de
+15 minutos a **24 horas**, de a 15 minutos (desde la versión 1.6). Mientras esté abierto, los desconocidos
+de ese país suenan a la primera, aunque ese país no esté entre los permitidos. Si cierra otro día, la app
+dice «hasta mañana a las…». Al vencer se cierra solo; **Terminar ahora** lo cierra antes. Los números
+ocultos se siguen rechazando.
 
 ## Pantallas
 
-- **Inicio:** estado del filtro, llamadas rechazadas hoy y en la semana, modo domicilio con su cuenta
-  regresiva y las últimas llamadas.
+- **Inicio:** estado del filtro, llamadas rechazadas hoy y en la semana, modo domicilio (cuatro duraciones
+  rápidas y **Otro…**, hasta 24 horas de a 15 minutos) con su cuenta regresiva y las últimas llamadas.
 - **Estadísticas** de los últimos 7, 30 o 90 días: qué pasó con cada llamada, llamadas por día (o por
   semana), a qué hora llaman (mapa de calor), de qué países, los números que más insisten y el historial.
   **Exportar CSV** guarda el periodo en el archivo que elijas, sin pedir permisos de almacenamiento.
@@ -45,7 +47,7 @@ cierra antes. Los números ocultos se siguen rechazando.
   salir de la app ni darle permisos sobre tus contactos. Tocar el resto de la fila abre las demás opciones:
   dejarlo sonar siempre, bloquearlo siempre, quitarlo de la lista o copiarlo.
 - **Ajustes rápidos:** el botón **Modo domicilio** lo abre y lo cierra desde la cortina de
-  notificaciones, con el último país y la última duración que usaste.
+  notificaciones, con el último país y la última duración que usaste, también la elegida en **Otro…**.
 
 ## Privacidad
 
@@ -71,6 +73,11 @@ con el rol `ROLE_CALL_SCREENING`.
   Teléfono puede anotarla en su registro como bloqueada o rechazada, según el fabricante.
 
 ## Instalar
+
+> **Cambio de firma en la 1.6.** Desde la versión 1.6 la app va firmada por Jhonatan Gutiérrez. Android no
+> deja instalarla encima de la 1.5 o una anterior: si tienes una de esas, **desinstálala primero**. Al
+> desinstalarla pierdes el historial, las listas de confianza y bloqueados y los ajustes. De la 1.6 en
+> adelante, cada versión nueva se instala como actualización, sin perder nada.
 
 1. Descarga el APK desde **Releases** e instálalo (Android pedirá permitir "instalar apps desconocidas").
 2. Abre Paz Mental → **Activar Paz Mental** → acepta usarla como app de identificación de llamadas y spam.

@@ -5,9 +5,7 @@ import android.content.Context;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
+import java.util.TimeZone;
 
 /**
  * Botón de ajustes rápidos para el modo domicilio. Un toque lo abre con el país y la duración
@@ -27,7 +25,8 @@ public class TileDomicilio extends TileService {
         if (Reglas.domicilioActivo(a.domicilioPais(), a.domicilioFin(), ahora)) {
             a.cerrarDomicilio();
         } else {
-            a.abrirDomicilio(a.ultimoPaisDomicilio(), ahora, ahora + a.ultimaDuracionDomicilio() * 60_000L);
+            int m = Reglas.duracionUsable(a.ultimaDuracionDomicilio());
+            a.abrirDomicilio(a.ultimoPaisDomicilio(), ahora, ahora + m * 60_000L);
         }
         pintar();
     }
@@ -41,14 +40,13 @@ public class TileDomicilio extends TileService {
         boolean abierto = Reglas.domicilioActivo(pd, a.domicilioFin(), ahora);
         t.setLabel("Modo domicilio");
         if (abierto) {
-            String hora = new SimpleDateFormat("h:mm a", Locale.forLanguageTag("es-CO"))
-                    .format(new Date(a.domicilioFin()));
             t.setState(Tile.STATE_ACTIVE);
-            t.setSubtitle(Reglas.nombrePais(pd) + " · hasta " + hora);
+            t.setSubtitle(Reglas.nombrePais(pd) + " · "
+                    + Textos.hastaCierre(a.domicilioFin(), ahora, TimeZone.getDefault()));
         } else {
-            int m = a.ultimaDuracionDomicilio();
+            int m = Reglas.duracionUsable(a.ultimaDuracionDomicilio());
             t.setState(Tile.STATE_INACTIVE);
-            t.setSubtitle(Reglas.nombrePais(a.ultimoPaisDomicilio()) + " · " + (m < 60 ? m + " min" : (m / 60) + " h"));
+            t.setSubtitle(Reglas.nombrePais(a.ultimoPaisDomicilio()) + " · " + Textos.duracion(m));
         }
         t.setContentDescription("Modo domicilio, " + t.getSubtitle());
         t.updateTile();

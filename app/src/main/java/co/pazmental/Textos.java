@@ -118,6 +118,24 @@ public final class Textos {
         return f.format(new Date(minutos * 60_000L));
     }
 
+    /** Duración para leer: 15 → "15 min", 60 → "1 h", 225 → "3 h 45 min", 1440 → "24 h". */
+    public static String duracion(int minutos) {
+        if (minutos < 60) return minutos + " min";
+        int h = minutos / 60, m = minutos % 60;
+        return m == 0 ? h + " h" : h + " h " + m + " min";
+    }
+
+    /**
+     * Hasta cuándo va el modo domicilio: "hasta las 3:45 p. m." si cierra hoy, o
+     * "hasta mañana a las 12:00 a. m." si cierra otro día de calendario.
+     */
+    public static String hastaCierre(long fin, long ahora, TimeZone tz) {
+        SimpleDateFormat f = new SimpleDateFormat("h:mm a", ES);
+        f.setTimeZone(tz);
+        String hora = f.format(new Date(fin));
+        return Reglas.cierraOtroDia(ahora, fin, tz) ? "hasta mañana a las " + hora : "hasta las " + hora;
+    }
+
     /** Fecha larga para el encabezado: "25 de noviembre de 2026". */
     public static String fechaLarga(long ts, TimeZone tz) {
         SimpleDateFormat f = new SimpleDateFormat("d 'de' MMMM 'de' yyyy", ES);

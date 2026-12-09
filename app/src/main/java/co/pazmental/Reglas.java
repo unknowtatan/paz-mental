@@ -1,8 +1,10 @@
 package co.pazmental;
 
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
+import java.util.TimeZone;
 
 /**
  * Reglas de Paz Mental. Lógica pura, sin Android, para poder probarla.
@@ -17,6 +19,12 @@ public final class Reglas {
 
     /** Duraciones que ofrece el modo domicilio, en minutos. */
     public static final int[] DURACIONES_DOMICILIO_MIN = {15, 30, 60, 120};
+
+    /** Duración libre del modo domicilio («Otro…»): de a 15 minutos, hasta 24 horas. */
+    public static final int PASO_DOMICILIO_MIN = 15;
+    public static final int DURACION_DOMICILIO_MAX_MIN = 1440;
+    /** Duración con la que abre el botón de ajustes rápidos si nunca se abrió el modo. */
+    public static final int DURACION_DOMICILIO_DEFECTO_MIN = 30;
 
     /**
      * Qué se hace con la llamada. Los valores nuevos van al final: el historial guarda el nombre,
@@ -110,6 +118,27 @@ public final class Reglas {
     public static String nombrePais(String prefijo) {
         for (String[] p : PAISES) if (p[0].equals(prefijo)) return p[1];
         return "+" + prefijo;
+    }
+
+    /** ¿Es una duración (min) que se puede abrir? Múltiplo de 15, de 15 a 1440 inclusive. */
+    public static boolean duracionValida(int minutos) {
+        return minutos >= PASO_DOMICILIO_MIN && minutos <= DURACION_DOMICILIO_MAX_MIN
+                && minutos % PASO_DOMICILIO_MIN == 0;
+    }
+
+    /** La duración guardada si es válida; si no, la de defecto (30 min). */
+    public static int duracionUsable(int minutos) {
+        return duracionValida(minutos) ? minutos : DURACION_DOMICILIO_DEFECTO_MIN;
+    }
+
+    /** ¿Cae {@code fin} en otro día de calendario que {@code ahora}, en la zona {@code tz}? */
+    public static boolean cierraOtroDia(long ahora, long fin, TimeZone tz) {
+        Calendar a = Calendar.getInstance(tz);
+        a.setTimeInMillis(ahora);
+        Calendar f = Calendar.getInstance(tz);
+        f.setTimeInMillis(fin);
+        return a.get(Calendar.YEAR) != f.get(Calendar.YEAR)
+                || a.get(Calendar.DAY_OF_YEAR) != f.get(Calendar.DAY_OF_YEAR);
     }
 
     /** ¿Está abierto el modo domicilio en este instante? */

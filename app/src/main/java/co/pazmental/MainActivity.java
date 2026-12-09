@@ -335,8 +335,8 @@ public class MainActivity extends Activity {
             LinearLayout info = columna();
             info.setPadding(dp(16), 0, 0, 0);
             info.addView(texto(Textos.bandera(pd) + "  " + Reglas.nombrePais(pd), 17, t.texto, 1));
-            String hora = new SimpleDateFormat("h:mm a", ES).format(new Date(fin));
-            info.addView(texto("Suenan a la primera hasta las " + hora, 14, t.textoSuave, 0));
+            info.addView(texto("Suenan a la primera " + Textos.hastaCierre(fin, ahora, TimeZone.getDefault()),
+                    14, t.textoSuave, 0));
             TextView terminar = boton("Terminar ahora", t.tarjetaAlt, t.rojo, v -> {
                 almacen.cerrarDomicilio();
                 TileDomicilio.refrescar(this);
@@ -360,20 +360,103 @@ public class MainActivity extends Activity {
             int[] ds = Reglas.DURACIONES_DOMICILIO_MIN;
             for (int i = 0; i < ds.length; i++) {
                 int m = ds[i];
-                TextView b = boton(m < 60 ? m + " min" : (m / 60) + " h", t.tarjetaAlt, t.texto, v -> {
-                    long a = System.currentTimeMillis();
-                    almacen.abrirDomicilio(Reglas.PAISES[paisDomicilio][0], a, a + m * 60_000L);
-                    TileDomicilio.refrescar(this);
-                    pintar();
-                });
+                TextView b = boton(Textos.duracion(m), t.tarjetaAlt, t.texto, v -> abrirDomicilio(m));
                 b.setPadding(0, dp(13), 0, dp(13));
                 LinearLayout.LayoutParams lb = pesado();
                 if (i > 0) lb.leftMargin = dp(8);
                 dur.addView(b, lb);
             }
+            TextView otro = boton("Otro…", t.tarjetaAlt, t.texto, v -> elegirDuracion());
+            otro.setPadding(0, dp(13), 0, dp(13));
+            LinearLayout.LayoutParams lo = pesado();
+            lo.leftMargin = dp(8);
+            dur.addView(otro, lo);
             d.addView(dur);
         }
         contenido.addView(d);
+    }
+
+    /** Abre el modo domicilio con el país elegido. Solo acepta duraciones válidas (Reglas). */
+    private void abrirDomicilio(int minutos) {
+        if (!Reglas.duracionValida(minutos)) return;
+        long a = System.currentTimeMillis();
+        almacen.abrirDomicilio(Reglas.PAISES[paisDomicilio][0], a, a + minutos * 60_000L);
+        TileDomicilio.refrescar(this);
+        pintar();
+    }
+
+    /**
+     * «Otro…»: horas 0 a 24 y minutos 00, 15, 30, 45. Con 24 h los minutos solo admiten 00 y
+     * 0 h 00 min no se confirma. Arranca en la última duración usada.
+     */
+    private void elegirDuracion() {
+        int ultima = Reglas.duracionUsable(almacen.ultimaDuracionDomicilio());
+        String[] mins = {"00", "15", "30", "45"};
+        android.widget.NumberPicker horas = new android.widget.NumberPicker(this);
+        horas.setMinValue(0);
+        horas.setMaxValue(Reglas.DURACION_DOMICILIO_MAX_MIN / 60);
+        horas.setValue(ultima / 60);
+        horas.setContentDescription("Horas");
+        android.widget.NumberPicker minutos = new android.widget.NumberPicker(this);
+        minutos.setMinValue(0);
+        minutos.setDisplayedValues(mins);
+        minutos.setMaxValue(horas.getValue() == 24 ? 0 : mins.length - 1);
+        minutos.setValue((ultima % 60) / Reglas.PASO_DOMICILIO_MIN);
+        minutos.setContentDescription("Minutos");
+
+        TextView resumen = texto("", 15, t.textoSuave, 0);
+        resumen.setGravity(Gravity.CENTER);
+        resumen.setPadding(0, dp(8), 0, 0);
+        LinearLayout ruedas = fila();
+        ruedas.setGravity(Gravity.CENTER);
+        ruedas.addView(horas);
+        TextView h = texto("h", 16, t.textoSuave, 0);
+        h.setPadding(dp(8), 0, dp(20), 0);
+        ruedas.addView(h);
+        ruedas.addView(minutos);
+        TextView mi = texto("min", 16, t.textoSuave, 0);
+        mi.setPadding(dp(8), 0, 0, 0);
+        ruedas.addView(mi);
+        LinearLayout cuerpo = columna();
+        cuerpo.setPadding(dp(22), dp(8), dp(22), 0);
+        cuerpo.addView(ruedas, anchoCompleto());
+        cuerpo.addView(resumen, anchoCompleto());
+
+        AlertDialog d = new AlertDialog.Builder(this)
+                .setTitle("¿Por cuánto tiempo?")
+                .setMessage("De 15 minutos a 24 horas, de a 15 minutos.")
+                .setView(cuerpo)
+                .setPositiveButton("Abrir", null)
+                .setNegativeButton("Cancelar", null)
+                .create();
+        Runnable actualizar = () -> {
+            int total = horas.getValue() * 60 + minutos.getValue() * Reglas.PASO_DOMICILIO_MIN;
+            boolean valida = Reglas.duracionValida(total);
+            resumen.setText(valida ? Textos.duracion(total) : "Elige al menos 15 minutos");
+            android.widget.Button ok = d.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (ok != null) ok.setEnabled(valida);
+        };
+        horas.setOnValueChangedListener((p, viejo, nuevo) -> {
+            // Con 24 h la rueda de minutos solo deja 00.
+            if (nuevo == 24) {
+                minutos.setValue(0);
+                minutos.setMaxValue(0);
+            } else {
+                minutos.setMaxValue(mins.length - 1);
+            }
+            actualizar.run();
+        });
+        minutos.setOnValueChangedListener((p, viejo, nuevo) -> actualizar.run());
+        d.setOnShowListener(x -> {
+            actualizar.run();
+            d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                int total = horas.getValue() * 60 + minutos.getValue() * Reglas.PASO_DOMICILIO_MIN;
+                if (!Reglas.duracionValida(total)) return;
+                d.dismiss();
+                abrirDomicilio(total);
+            });
+        });
+        d.show();
     }
 
     private View selectorPais() {
@@ -822,11 +905,11 @@ public class MainActivity extends Activity {
         tt.setPadding(dp(10), 0, 0, 0);
         tq.addView(tt, pesado());
         q.addView(tq);
-        int m = almacen.ultimaDuracionDomicilio();
+        int m = Reglas.duracionUsable(almacen.ultimaDuracionDomicilio());
         String p = almacen.ultimoPaisDomicilio();
         TextView ex = texto("Abre y cierra el modo domicilio desde la cortina de notificaciones, sin entrar a la app. "
                 + "Usa lo último que elegiste: " + Textos.bandera(p) + " " + Reglas.nombrePais(p) + " · "
-                + (m < 60 ? m + " min" : (m / 60) + " h") + ".", 14, t.textoSuave, 0);
+                + Textos.duracion(m) + ".", 14, t.textoSuave, 0);
         ex.setPadding(0, dp(6), 0, 0);
         q.addView(ex);
         LinearLayout.LayoutParams lb = anchoCompleto();
